@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#071324" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>React Uz App — Snowhush Edition</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="bg-gradient-to-b from-[#06101f] via-[#0b1f38] to-[#071324] text-slate-900 min-h-[100dvh] flex justify-center">
+  <canvas id="snowCanvas" aria-hidden="true"></canvas>
+
+  <!-- Cross-Platform Android & iOS Mobile App Shell -->
+  <div class="w-full max-w-5xl winter-bg app-shell flex flex-col relative md:my-4 md:min-h-[calc(100dvh-2rem)] md:rounded-3xl md:overflow-hidden md:shadow-[0_0_60px_rgba(56,189,248,0.22)] md:border md:border-cyan-200/25">
+
+    <!-- Sticky App Top Bar (with iOS Notch safe area) -->
+    <header id="appHeader" class="sticky top-0 z-40 bg-[#08172b]/95 backdrop-blur-md text-white px-3.5 pt-safe shadow-md border-b border-cyan-300/15">
+      <div class="h-14 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <button id="headerBackBtn" class="hidden p-1.5 -ml-1.5 rounded-xl hover:bg-white/10 text-slate-200 active:scale-95 transition-transform">
+            <i data-lucide="chevron-left" class="w-6 h-6"></i>
+          </button>
+          <button id="homeBtn" class="flex items-center gap-2 text-left focus:outline-none min-w-0">
+            <div id="headerLogo" class="w-8 h-8 rounded-xl bg-cyan-500/20 border border-cyan-400/30 flex items-center justify-center text-cyan-300 shrink-0">
+              <svg class="w-5 h-5 animate-[spin_14s_linear_infinite]" viewBox="-11.5 -10.23174 23 20.46348" fill="none">
+                <circle cx="0" cy="0" r="2.05" fill="currentColor"/>
+                <g stroke="currentColor" stroke-width="1">
+                  <ellipse rx="11" ry="4.2"/>
+                  <ellipse rx="11" ry="4.2" transform="rotate(60)"/>
+                  <ellipse rx="11" ry="4.2" transform="rotate(120)"/>
+                </g>
+              </svg>
+            </div>
+            <div class="truncate">
+              <div id="headerTitle" class="font-bold text-sm leading-tight truncate">React Uz</div>
+              <div id="headerSubtitle" class="text-[11px] text-cyan-200/75 leading-tight truncate">Snowhush 2027</div>
+            </div>
+          </button>
+        </div>
+
+                <!-- Desktop Inline Navigation (hidden on mobile) -->
+        <nav class="hidden md:flex items-center gap-1 bg-white/5 p-1 rounded-xl border border-white/10">
+          <button onclick="switchMainNav('home')" id="dnav-home" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-cyan-500/25 text-cyan-200">Bo'limlar</button>
+          <button onclick="switchMainNav('wheel')" id="dnav-wheel" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white">Baraban</button>
+          <button onclick="switchMainNav('qa_hub')" id="dnav-qa_hub" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white">Savol-Javob</button>
+          <button onclick="switchMainNav('author')" id="dnav-author" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white">Muallif</button>
+          <button onclick="switchMainNav('profile')" id="dnav-profile" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white">Natijam</button>
+        </nav>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="soundToggleBtn" onclick="toggleSound()" title="Ovoz effektlari" class="w-8 h-8 rounded-full bg-white/10 border border-white/15 text-cyan-200 flex items-center justify-center active:scale-90 transition-transform">
+            <i id="soundIcon" data-lucide="volume-2" class="w-4 h-4"></i>
+          </button>
+
+          <!-- Points Pill -->
+          <div class="relative flex items-center gap-1 bg-amber-500/20 border border-amber-400/40 text-amber-300 px-2.5 py-1 rounded-full font-bold text-xs sm:text-sm shrink-0">
+            <i data-lucide="coins" class="w-3.5 h-3.5 text-amber-400"></i>
+            <span id="pointsDisplay">0</span>
+            <div id="floatingScoreContainer" class="absolute -bottom-2 right-2 pointer-events-none"></div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Scrollable App Viewport -->
+    <main id="appContainer" class="flex-1 px-3.5 md:px-7 py-4 md:py-6 pb-safe md:pb-8 overflow-x-hidden">
+      <!-- Rendered dynamically -->
+    </main>
+
+    <!-- Fixed Android & iOS Bottom Navigation Bar -->
+    <nav id="appBottomNav" class="md:hidden fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-40 bg-white/90 backdrop-blur-lg border-t border-sky-100 bottom-nav-safe shadow-[0_-4px_24px_rgba(15,23,42,0.08)]">
+      <div class="grid grid-cols-5 h-16">
+        <button onclick="switchMainNav('home')" id="nav-home" class="flex flex-col items-center justify-center gap-0.5 text-cyan-600 font-bold text-[10px] active:scale-95 transition-transform">
+          <i data-lucide="home" class="w-4 h-4"></i>
+          <span>Bo'lim</span>
+        </button>
+        <button onclick="switchMainNav('wheel')" id="nav-wheel" class="flex flex-col items-center justify-center gap-0.5 text-slate-400 font-semibold text-[10px] active:scale-95 transition-transform">
+          <i data-lucide="disc" class="w-4 h-4"></i>
+          <span>Baraban</span>
+        </button>
+        <button onclick="switchMainNav('qa_hub')" id="nav-qa_hub" class="flex flex-col items-center justify-center gap-0.5 text-slate-400 font-semibold text-[10px] active:scale-95 transition-transform">
+          <i data-lucide="messages-square" class="w-4 h-4"></i>
+          <span>Savol-Javob</span>
+        </button>
+        <button onclick="switchMainNav('author')" id="nav-author" class="flex flex-col items-center justify-center gap-0.5 text-slate-400 font-semibold text-[10px] active:scale-95 transition-transform">
+          <i data-lucide="code-2" class="w-4 h-4"></i>
+          <span>Muallif</span>
+        </button>
+        <button onclick="switchMainNav('profile')" id="nav-profile" class="flex flex-col items-center justify-center gap-0.5 text-slate-400 font-semibold text-[10px] active:scale-95 transition-transform">
+          <i data-lucide="user-check" class="w-4 h-4"></i>
+          <span>Natijam</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastContainer" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 w-[88%] max-w-sm pointer-events-none flex flex-col gap-2"></div>
+
+  <!-- In-Page Modal (iOS Sheet / Android Dialog style) -->
+  <div id="modalOverlay" class="fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="modalCard" class="bg-white rounded-t-3xl sm:rounded-3xl max-w-md w-full p-5 sm:p-6 pb-8 sm:pb-6 shadow-2xl border-t sm:border border-sky-100 animate-pop">
+      <div class="w-10 h-1.5 bg-slate-300 rounded-full mx-auto mb-4 sm:hidden"></div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/actions.js"></script>
+  <script src="js/wheel.js"></script>
+  <script src="js/renderers.js"></script>
+  <script src="js/snow.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+loadSession();
+updateHeaderPoints();
+render();
+initSnowfall();
